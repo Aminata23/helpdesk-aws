@@ -31,4 +31,20 @@ def create_ticket():
                     description=description)
     db.session.add(ticket)
     db.session.commit()
-    flash("Votre demande a été
+    flash("Votre demande a été enregistrée.", "success")
+    return redirect(url_for("main.index"))
+
+@bp.get("/health")
+def health():
+    # Contrôle léger pour le health check de l'ALB : le processus répond.
+    return jsonify(status="ok", application="HelpDesk"), 200
+
+@bp.get("/ready")
+def ready():
+    # Contrôle plus complet : vérifie aussi l'accès à la base de données.
+    try:
+        db.session.execute(text("SELECT 1"))
+        return jsonify(status="ready", database="ok"), 200
+    except Exception:
+        current_app.logger.exception("Database readiness check failed")
+        return jsonify(status="not_ready", database="unavailable"), 503
